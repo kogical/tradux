@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key>
+	<string>tradux</string>
+	<key>version</key>
+	<integer>1</integer>
+	<key>pi</key>
+	<real>3.14159</real>
+	<key>active</key>
+	<true/>
+	<key>tags</key>
+	<array>
+		<string>rust</string>
+		<string>wasm</string>
+		<string>data</string>
+	</array>
+	<key>meta</key>
+	<dict>
+		<key>author</key>
+		<string>tradux</string>
+		<key>year</key>
+		<integer>2026</integer>
+	</dict>
+</dict>
+</plist>

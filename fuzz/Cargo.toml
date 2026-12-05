@@ -1,0 +1,78 @@
+[package]
+name = "tradux-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tradux-core = { path = "../crates/tradux-core" }
+tradux-data = { path = "../crates/tradux-data", features = ["all"] }
+
+[workspace]
+
+[[bin]]
+name = "fuzz_json"
+path = "fuzz_targets/fuzz_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_yaml"
+path = "fuzz_targets/fuzz_yaml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_toml"
+path = "fuzz_targets/fuzz_toml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_bson"
+path = "fuzz_targets/fuzz_bson.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_cbor"
+path = "fuzz_targets/fuzz_cbor.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_msgpack"
+path = "fuzz_targets/fuzz_msgpack.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_csv"
+path = "fuzz_targets/fuzz_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_plist"
+path = "fuzz_targets/fuzz_plist.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_nbt"
+path = "fuzz_targets/fuzz_nbt.rs"
+test = false
+doc = false
+bench = false
