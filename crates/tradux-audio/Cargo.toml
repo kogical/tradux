@@ -1,0 +1,91 @@
+[package]
+name = "tradux-audio"
+description = "Audio format codecs, MIDI support, and MIDI-to-audio synthesis for Tradux"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+
+hound = { version = "3.5.1", optional = true }
+claxon = { version = "0.4.3", optional = true }
+flacenc = { version = "0.5.1", default-features = false, optional = true }
+lewton = { version = "0.10.2", optional = true }
+symphonia = { version = "0.6.1", default-features = false, optional = true }
+midly = { version = "0.5.3", default-features = false, features = [
+  "alloc",
+  "std",
+], optional = true }
+rustysynth = { version = "1.3.8", optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[features]
+default = []
+
+wav-decode = ["dep:hound"]
+wav-encode = ["dep:hound"]
+wav = ["wav-decode", "wav-encode"]
+
+flac-decode = ["dep:claxon"]
+flac-encode = ["dep:flacenc"]
+flac = ["flac-decode", "flac-encode"]
+
+ogg-decode = ["dep:lewton"]
+ogg = ["ogg-decode"]
+
+mp3-decode = ["dep:symphonia", "symphonia/mp3"]
+mp3 = ["mp3-decode"]
+
+aac-decode = ["dep:symphonia", "symphonia/aac", "symphonia/isomp4"]
+aac = ["aac-decode"]
+
+alac-decode = ["dep:symphonia", "symphonia/alac", "symphonia/isomp4"]
+alac = ["alac-decode"]
+
+caf-decode = ["dep:symphonia", "symphonia/caf", "symphonia/pcm"]
+caf = ["caf-decode"]
+
+aiff-decode = []
+aiff-encode = []
+aiff = ["aiff-decode", "aiff-encode"]
+
+au-decode = []
+au-encode = []
+au = ["au-decode", "au-encode"]
+
+pcm-decode = []
+pcm-encode = []
+pcm = ["pcm-decode", "pcm-encode"]
+
+midi-decode = ["dep:midly"]
+midi-encode = []
+midi = ["midi-decode", "midi-encode"]
+
+midi-synth = ["dep:rustysynth"]
+
+all = [
+  "wav",
+  "flac",
+  "ogg",
+  "mp3",
+  "aac",
+  "alac",
+  "caf",
+  "aiff",
+  "au",
+  "pcm",
+  "midi",
+  "midi-synth",
+]
+
+[lints]
+workspace = true

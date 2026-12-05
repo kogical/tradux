@@ -1,0 +1,43 @@
+[package]
+name = "tradux-audio-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tradux-core = { path = "../../tradux-core" }
+tradux-audio = { path = "..", features = ["all"] }
+
+[[bin]]
+name = "fuzz_decode_all"
+path = "fuzz_targets/fuzz_decode_all.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_aiff"
+path = "fuzz_targets/fuzz_aiff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_au"
+path = "fuzz_targets/fuzz_au.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_midi"
+path = "fuzz_targets/fuzz_midi.rs"
+test = false
+doc = false
+bench = false
