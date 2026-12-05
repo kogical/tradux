@@ -9,7 +9,7 @@
 - **M4:** archives and compression — `tradux-archives` (**18 formats**: TAR, TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, ZIP, 7z, LZH decode, CPIO, AR, Gzip, Zlib, Bzip2, XZ, LZMA, Zstd, Brotli, LZ4). *(Complete.)*
 - **M5:** documents, spreadsheets, and PDF — `tradux-documents` (**12 formats + `Document <-> FixedDocument` adapters**: Markdown, HTML, Typst, DOCX, EPUB, TXT, RTF, SRT, VTT, XLSX, ODS, PDF). *(Complete.)*
 - **M6:** fonts, 3D meshes, code, niche spec formats, and cross-medium adapters — `tradux-fonts` (**5 formats**: TTF, OTF, WOFF, WOFF2, BDF), `tradux-models3d` (**6 formats**: OBJ, STL, PLY, glTF, GLB, OFF), `tradux-code` (**2 formats**: WAT, WASM), `tradux-niche` (**9 formats**: VOX, INI, Java properties, dotenv, Bencode, S-Expressions, XBM, Intel HEX, Motorola S-record), and `tradux-adapters` (**9 cross-medium adapters**). *(Complete.)*
-- **Later:** AVIF & video (AV1 via `rav1e`/`rav1d` without C/assembly deps, plus MP4/MKV muxing), PDF rasterisation, lossy audio/image encoder gaps, web-worker pool runtime, CLI crate (`tradux-cli`).
+- **Later:** AVIF & video (AV1 via `rav1e`/`rav1d` without C/assembly deps, plus MP4/MKV muxing), PDF rasterisation, lossy audio/image encoder gaps, web-worker pool runtime, CLI crate (`tradux-cli`), external-oracle validation in CI (verifying generated outputs—especially self-written encode/decode pairs like `aiff`, `au`, `cpio`, `ar`, `docx`, `epub`, `ods`, `rtf`, `srt`, `vtt`, `bdf`, `off`, `vox`, `xbm`, `ihex`, `srec`—against real third-party tools such as `ffmpeg`, ImageMagick, `qpdf`/`pdftotext`, LibreOffice, `bsdtar`/`unzip`/`7z`, GNU `cpio`/`ar`, and `wasm-tools`), and headless WASM runtime test execution (`wasm-bindgen-test` / `wasmtime`).
 
 ## Current coverage
 
