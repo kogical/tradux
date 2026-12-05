@@ -2833,7 +2833,17 @@ name = "tradux"
 version = "0.0.0"
 dependencies = [
  "tokio",
+ "tradux-adapters",
+ "tradux-archives",
+ "tradux-audio",
+ "tradux-code",
  "tradux-core",
+ "tradux-data",
+ "tradux-documents",
+ "tradux-fonts",
+ "tradux-images",
+ "tradux-models3d",
+ "tradux-niche",
 ]
 
 [[package]]

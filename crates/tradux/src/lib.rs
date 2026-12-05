@@ -7,7 +7,9 @@
 //! [`tradux_core`] and the handler crates enabled by features, and provides the
 //! tokio-based async API.
 //!
-//! The project is at milestone M0 (core foundation); see `docs/roadmap.md`.
+//! All M1–M6 format families (89 formats across 9 handler crates) plus 9
+//! cross-medium adapters are wired behind per-format and group Cargo features;
+//! see `docs/roadmap.md` and `docs/features.md`.
 
 use std::io::Cursor;
 
@@ -16,6 +18,14 @@ use tokio::io::AsyncReadExt as _;
 use tokio::io::AsyncWrite;
 use tokio::io::AsyncWriteExt as _;
 
+#[cfg(feature = "tradux-adapters")]
+pub use tradux_adapters;
+#[cfg(feature = "tradux-archives")]
+pub use tradux_archives;
+#[cfg(feature = "tradux-audio")]
+pub use tradux_audio;
+#[cfg(feature = "tradux-code")]
+pub use tradux_code;
 pub use tradux_core;
 pub use tradux_core::Adapter;
 pub use tradux_core::AnonymizePolicy;
@@ -41,6 +51,18 @@ pub use tradux_core::PlanStep;
 pub use tradux_core::ReadSeek;
 pub use tradux_core::Registry;
 pub use tradux_core::Result;
+#[cfg(feature = "tradux-data")]
+pub use tradux_data;
+#[cfg(feature = "tradux-documents")]
+pub use tradux_documents;
+#[cfg(feature = "tradux-fonts")]
+pub use tradux_fonts;
+#[cfg(feature = "tradux-images")]
+pub use tradux_images;
+#[cfg(feature = "tradux-models3d")]
+pub use tradux_models3d;
+#[cfg(feature = "tradux-niche")]
+pub use tradux_niche;
 
 /// High-level async converter facade backed by a [`ConversionGraph`].
 #[derive(Debug, Clone)]
@@ -187,9 +209,42 @@ impl Default for Tradux {
     }
 }
 
-/// Build the default [`Registry`] containing every format handler enabled by
-/// Cargo features.
+/// Build the default [`Registry`] containing every format handler and adapter
+/// enabled by Cargo features.
 #[must_use]
-pub const fn default_registry() -> Registry {
-    Registry::new()
+pub fn default_registry() -> Registry {
+    let mut registry = Registry::new();
+    let _ = &mut registry;
+
+    #[cfg(feature = "tradux-data")]
+    tradux_data::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-images")]
+    tradux_images::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-audio")]
+    tradux_audio::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-archives")]
+    tradux_archives::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-documents")]
+    tradux_documents::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-fonts")]
+    tradux_fonts::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-models3d")]
+    tradux_models3d::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-code")]
+    tradux_code::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-niche")]
+    tradux_niche::register_all(&mut registry);
+
+    #[cfg(feature = "tradux-adapters")]
+    tradux_adapters::register_all(&mut registry);
+
+    registry
 }
