@@ -2,7 +2,7 @@
 
 ## Milestones (suggested)
 
-- **M0:** core traits, representations, registry, graph, error type, CI gates and the test harness. *(Scaffold, lints and CI gates are in place; the rest is next.)*
+- **M0:** core traits, representations, binary/categorised metadata + unified anonymisation/stripping design, registry, graph, error type, CI gates and the test harness. *(Complete. M1 data formats are next.)*
 - **M1:** data formats (JSON, YAML, TOML, BSON, CBOR, MessagePack, CSV, plist, NBT). Cheapest, and good for proving the architecture.
 - **M2:** images, including HDR, animation and colour-space handling.
 - **M3:** audio (PCM chunks, symbolic MIDI and the synth adapter).

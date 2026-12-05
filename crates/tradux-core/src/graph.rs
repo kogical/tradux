@@ -14,6 +14,7 @@ use crate::error::Error;
 use crate::error::Result;
 use crate::format::FormatId;
 use crate::format::Medium;
+use crate::metadata::AnonymizePolicy;
 use crate::registry::Registry;
 
 /// Internal identifier of a single directed edge in the conversion graph.
@@ -72,6 +73,37 @@ pub struct ConversionPlan {
     edges: Vec<EdgeId>,
 }
 
+/// Per-conversion options controlling cross-cutting stages such as metadata
+/// anonymisation.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ConversionOptions {
+    anonymize: AnonymizePolicy,
+}
+
+impl ConversionOptions {
+    /// Construct default conversion options (no metadata stripping).
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            anonymize: AnonymizePolicy::none(),
+        }
+    }
+
+    /// Configure the [`AnonymizePolicy`] applied to the universal
+    /// [`crate::Media`] value immediately before encoding.
+    #[must_use]
+    pub fn with_anonymize(mut self, policy: AnonymizePolicy) -> Self {
+        self.anonymize = policy;
+        self
+    }
+
+    /// Borrow the configured [`AnonymizePolicy`].
+    #[must_use]
+    pub const fn anonymize(&self) -> &AnonymizePolicy {
+        &self.anonymize
+    }
+}
+
 /// Outcome of a completed conversion.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConversionReport {
@@ -83,6 +115,8 @@ pub struct ConversionReport {
     /// Number of candidate paths attempted before succeeding (1 means the
     /// cheapest path worked on the first try).
     pub attempts: usize,
+    /// Number of metadata entries stripped by [`ConversionOptions::anonymize`].
+    pub stripped_metadata_entries: usize,
 }
 
 /// Weighted shortest-path planner and executor over a [`Registry`].
@@ -162,6 +196,29 @@ impl ConversionGraph {
         src: &mut dyn ReadSeek,
         dst: &mut dyn io::Write,
     ) -> Result<ConversionReport> {
+        self.convert_with_options(from, to, src, dst, &ConversionOptions::new())
+    }
+
+    /// Convert bytes from `src` (in format `from`) to `dst` (in format `to`)
+    /// using the supplied [`ConversionOptions`].
+    ///
+    /// If a decoder, adapter, or encoder fails at runtime, the failing edge is
+    /// excluded and the graph re-routes to the next cheapest path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnknownFormat`] if either format is unregistered,
+    /// [`Error::NoPath`] if no path exists, [`Error::Io`] if seeking `src` or
+    /// writing `dst` fails, or [`Error::AllPathsFailed`] if every candidate
+    /// path fails at runtime.
+    pub fn convert_with_options(
+        &self,
+        from: &FormatId,
+        to: &FormatId,
+        src: &mut dyn ReadSeek,
+        dst: &mut dyn io::Write,
+        options: &ConversionOptions,
+    ) -> Result<ConversionReport> {
         self.ensure_known(from)?;
         self.ensure_known(to)?;
 
@@ -192,13 +249,14 @@ impl ConversionGraph {
             attempts += 1;
             src.seek(SeekFrom::Start(start_pos))?;
 
-            match self.execute_plan(&plan, src) {
-                Ok((encoded_bytes, lossiness)) => {
-                    dst.write_all(&encoded_bytes)?;
+            match self.execute_plan(&plan, src, options) {
+                Ok(executed) => {
+                    dst.write_all(&executed.bytes)?;
                     return Ok(ConversionReport {
                         plan,
-                        lossiness,
+                        lossiness: executed.lossiness,
                         attempts,
+                        stripped_metadata_entries: executed.stripped_metadata_entries,
                     });
                 }
                 Err((failed_edge, err)) => {
@@ -350,10 +408,12 @@ impl ConversionGraph {
         &self,
         plan: &ConversionPlan,
         src: &mut dyn ReadSeek,
-    ) -> std::result::Result<(Vec<u8>, Vec<Lossiness>), (EdgeId, Error)> {
+        options: &ConversionOptions,
+    ) -> std::result::Result<ExecutedPlan, (EdgeId, Error)> {
         let mut current_media = None;
         let mut lossiness = Vec::new();
         let mut output = Vec::new();
+        let mut stripped_metadata_entries = 0_usize;
 
         for &edge in &plan.edges {
             match edge {
@@ -376,7 +436,7 @@ impl ConversionGraph {
                 }
                 EdgeId::Encode(idx) => {
                     let encoder = &self.registry.encoders()[idx];
-                    let Some(media) = current_media.as_ref() else {
+                    let Some(media) = current_media.as_mut() else {
                         return Err((
                             edge,
                             Error::encode(
@@ -385,6 +445,9 @@ impl ConversionGraph {
                             ),
                         ));
                     };
+                    if !options.anonymize.is_noop() {
+                        stripped_metadata_entries += media.anonymize(&options.anonymize);
+                    }
                     lossiness.push(encoder.lossiness(media));
                     encoder
                         .encode(media, &mut output)
@@ -393,8 +456,18 @@ impl ConversionGraph {
             }
         }
 
-        Ok((output, lossiness))
+        Ok(ExecutedPlan {
+            bytes: output,
+            lossiness,
+            stripped_metadata_entries,
+        })
     }
+}
+
+struct ExecutedPlan {
+    bytes: Vec<u8>,
+    lossiness: Vec<Lossiness>,
+    stripped_metadata_entries: usize,
 }
 
 fn relax(

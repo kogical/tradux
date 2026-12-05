@@ -1,58 +1,8 @@
-//! Universal media representations and metadata side bag.
-
-use std::collections::BTreeMap;
+//! Universal media representations.
 
 use crate::format::Medium;
-
-/// Side-channel metadata travelling alongside a universal [`Media`] value
-/// (for example EXIF tags, ID3 fields, or document properties).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Metadata {
-    entries: BTreeMap<String, String>,
-}
-
-impl Metadata {
-    /// Create an empty metadata bag.
-    #[must_use]
-    pub const fn new() -> Self {
-        Self {
-            entries: BTreeMap::new(),
-        }
-    }
-
-    /// Insert or replace a metadata entry.
-    pub fn insert(&mut self, key: impl Into<String>, value: impl Into<String>) -> Option<String> {
-        self.entries.insert(key.into(), value.into())
-    }
-
-    /// Retrieve a metadata entry by key.
-    #[must_use]
-    pub fn get(&self, key: &str) -> Option<&str> {
-        self.entries.get(key).map(String::as_str)
-    }
-
-    /// Remove a metadata entry by key.
-    pub fn remove(&mut self, key: &str) -> Option<String> {
-        self.entries.remove(key)
-    }
-
-    /// Returns `true` if there are no metadata entries.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
-
-    /// Number of metadata entries.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    /// Iterate over metadata `(key, value)` pairs in sorted key order.
-    pub fn iter(&self) -> impl Iterator<Item = (&str, &str)> {
-        self.entries.iter().map(|(k, v)| (k.as_str(), v.as_str()))
-    }
-}
+use crate::metadata::AnonymizePolicy;
+use crate::metadata::Metadata;
 
 /// Universal structured-data value tree.
 ///
@@ -155,5 +105,11 @@ impl Media {
         match self {
             Self::Data { metadata, .. } | Self::Opaque { metadata, .. } => metadata,
         }
+    }
+
+    /// Apply `policy` to strip side-bag metadata (and any medium-specific
+    /// embedded metadata), returning the total number of stripped items.
+    pub fn anonymize(&mut self, policy: &AnonymizePolicy) -> usize {
+        self.metadata_mut().anonymize(policy)
     }
 }
