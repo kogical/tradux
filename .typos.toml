@@ -3,6 +3,7 @@ extend-exclude = ["target/", "*.lock", "tests/corpus/", "fuzz/corpus/"]
 
 [default.extend-words]
 traducere = "traducere"
+caf = "caf"
 
 [default.extend-identifiers]
 flate2 = "flate2"
