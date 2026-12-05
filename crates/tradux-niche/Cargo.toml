@@ -1,0 +1,62 @@
+[package]
+name = "tradux-niche"
+description = "Niche format codecs for Tradux (VOX, INI, Java properties, dotenv, Bencode, S-Expressions, XBM, Intel HEX, Motorola S-record)"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = []
+vox-decode = []
+vox-encode = []
+vox = ["vox-decode", "vox-encode"]
+ini-decode = []
+ini-encode = []
+ini = ["ini-decode", "ini-encode"]
+properties-decode = []
+properties-encode = []
+properties = ["properties-decode", "properties-encode"]
+dotenv-decode = []
+dotenv-encode = []
+dotenv = ["dotenv-decode", "dotenv-encode"]
+bencode-decode = []
+bencode-encode = []
+bencode = ["bencode-decode", "bencode-encode"]
+sexp-decode = []
+sexp-encode = []
+sexp = ["sexp-decode", "sexp-encode"]
+xbm-decode = []
+xbm-encode = []
+xbm = ["xbm-decode", "xbm-encode"]
+ihex-decode = []
+ihex-encode = []
+ihex = ["ihex-decode", "ihex-encode"]
+srec-decode = []
+srec-encode = []
+srec = ["srec-decode", "srec-encode"]
+all = [
+  "vox",
+  "ini",
+  "properties",
+  "dotenv",
+  "bencode",
+  "sexp",
+  "xbm",
+  "ihex",
+  "srec",
+]
+
+[dependencies]
+tradux-core.workspace = true
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[lints]
+workspace = true
