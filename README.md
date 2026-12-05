@@ -10,7 +10,7 @@ Convert between a very large number of file formats, in pure Rust.
 - **every format behind a Cargo feature**, with group features (`images`, `audio`, `archives`, `data`, `documents`, `fonts`, `models3d`, `full`),
 - **hub-and-spoke**: each format decodes to and encodes from a universal representation, and a cost-weighted graph picks the conversion path.
 
-> **Status: M0, scaffolding.** No formats are implemented yet. The design is a living draft in [`docs/`](docs/README.md).
+> **Status: Alpha (M0, early development).** The crate is in alpha: APIs are unstable and subject to breaking changes, and no format codecs are implemented yet. The design is a living draft in [`docs/`](docs/README.md).
 
 ## Workspace
 
