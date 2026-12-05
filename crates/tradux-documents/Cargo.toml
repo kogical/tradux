@@ -1,0 +1,99 @@
+[package]
+name = "tradux-documents"
+description = "Document, spreadsheet, and fixed-layout (PDF) format codecs and adapters for Tradux."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+pulldown-cmark = { version = "0.13.6", default-features = false, optional = true }
+tl = { version = "0.7.8", optional = true }
+typst-syntax = { version = "0.15.1", optional = true }
+quick-xml = { version = "0.42.0", default-features = false, optional = true }
+zip = { version = "9.9.0", default-features = false, features = [
+  "deflate-flate2-zlib-rs",
+], optional = true }
+calamine = { version = "0.39.0", optional = true }
+rust_xlsxwriter = { version = "0.105.0", default-features = false, optional = true }
+lopdf = { version = "0.48.0", default-features = false, features = [
+  "wasm_js",
+], optional = true }
+pdf-writer = { version = "0.15.0", optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[features]
+default = []
+
+markdown-decode = ["dep:pulldown-cmark"]
+markdown-encode = []
+markdown = ["markdown-decode", "markdown-encode"]
+
+html-decode = ["dep:tl"]
+html-encode = []
+html = ["html-decode", "html-encode"]
+
+typst-decode = ["dep:typst-syntax"]
+typst-encode = []
+typst = ["typst-decode", "typst-encode"]
+
+docx-decode = ["dep:zip", "dep:quick-xml"]
+docx-encode = ["dep:zip"]
+docx = ["docx-decode", "docx-encode"]
+
+epub-decode = ["dep:zip", "dep:quick-xml"]
+epub-encode = ["dep:zip"]
+epub = ["epub-decode", "epub-encode"]
+
+txt-decode = []
+txt-encode = []
+txt = ["txt-decode", "txt-encode"]
+
+rtf-decode = []
+rtf-encode = []
+rtf = ["rtf-decode", "rtf-encode"]
+
+srt-decode = []
+srt-encode = []
+srt = ["srt-decode", "srt-encode"]
+
+vtt-decode = []
+vtt-encode = []
+vtt = ["vtt-decode", "vtt-encode"]
+
+xlsx-decode = ["dep:calamine"]
+xlsx-encode = ["dep:rust_xlsxwriter"]
+xlsx = ["xlsx-decode", "xlsx-encode"]
+
+ods-decode = ["dep:calamine"]
+ods-encode = ["dep:zip"]
+ods = ["ods-decode", "ods-encode"]
+
+pdf-decode = ["dep:lopdf"]
+pdf-encode = ["dep:pdf-writer"]
+pdf = ["pdf-decode", "pdf-encode"]
+
+all = [
+  "markdown",
+  "html",
+  "typst",
+  "docx",
+  "epub",
+  "txt",
+  "rtf",
+  "srt",
+  "vtt",
+  "xlsx",
+  "ods",
+  "pdf",
+]
+
+[lints]
+workspace = true

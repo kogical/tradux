@@ -1,0 +1,20 @@
+[package]
+name = "tradux-documents-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tradux-core = { path = "../../tradux-core" }
+tradux-documents = { path = "..", features = ["all"] }
+
+[[bin]]
+name = "decode_all_documents"
+path = "fuzz_targets/decode_all_documents.rs"
+test = false
+doc = false
+bench = false
