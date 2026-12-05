@@ -355,3 +355,96 @@ fn all_decoders_handle_malformed_inputs_without_panicking() {
         }
     }
 }
+
+#[test]
+fn oversized_svg_rejected_before_allocation() {
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="30000" height="30000"/>"#;
+    let err = tradux_images::svg::SvgDecoder
+        .decode(&mut Cursor::new(svg.as_slice()))
+        .expect_err("30000x30000 SVG must be rejected");
+    assert!(
+        err.to_string().contains("safety limit"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
+fn oversized_psd_rejected_before_allocation() {
+    let mut psd = Vec::new();
+    psd.extend_from_slice(b"8BPS");
+    psd.extend_from_slice(&1_u16.to_be_bytes());
+    psd.extend_from_slice(&[0_u8; 6]);
+    psd.extend_from_slice(&4_u16.to_be_bytes());
+    psd.extend_from_slice(&30_000_u32.to_be_bytes());
+    psd.extend_from_slice(&30_000_u32.to_be_bytes());
+    psd.extend_from_slice(&8_u16.to_be_bytes());
+    psd.extend_from_slice(&3_u16.to_be_bytes());
+
+    let err = tradux_images::psd::PsdDecoder
+        .decode(&mut Cursor::new(&psd))
+        .expect_err("30000x30000 PSD must be rejected");
+    assert!(
+        err.to_string().contains("safety limit"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
+fn oversized_exr_rejected_before_allocation() {
+    // Encode a valid 1x1 EXR, then patch its dataWindow x_max/y_max to 20000x20000 (~6.4 GB).
+    let tiny = Media::image(Image::from_rgba32f(1, 1, vec![1.0, 0.5, 0.25, 1.0]));
+    let mut exr_bytes = Vec::new();
+    tradux_images::exr::ExrEncoder
+        .encode(&tiny, &mut exr_bytes)
+        .expect("encode 1x1 EXR");
+
+    let needle = b"dataWindow\0box2i\0";
+    let pos = exr_bytes
+        .windows(needle.len())
+        .position(|w| w == needle)
+        .expect("dataWindow attribute present");
+    // After attribute name + type comes 4-byte length (16), then i32 x_min, y_min, x_max, y_max.
+    let box_start = pos + needle.len() + 4;
+    let big = 20_000_i32.to_le_bytes();
+    exr_bytes[box_start + 8..box_start + 12].copy_from_slice(&big);
+    exr_bytes[box_start + 12..box_start + 16].copy_from_slice(&big);
+
+    let err = tradux_images::exr::ExrDecoder
+        .decode(&mut Cursor::new(&exr_bytes))
+        .expect_err("20001x20001 EXR must be rejected");
+    assert!(
+        err.to_string().contains("safety limit"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
+fn oversized_jxl_rejected_before_allocation() {
+    // Minimal JXL bare codestream header (ISO/IEC 18181-1):
+    // 0xFF 0x0A signature, small=0 (1 bit), ysize selector=3 (30-bit u32, 2 bits),
+    // ysize-1 = 29999 (30 bits), ratio=0 (3 bits), xsize selector=3 (2 bits), xsize-1 = 29999 (30 bits).
+    let mut bits: u128 = 0;
+    let mut bit_pos = 0_u32;
+    let mut push = |val: u64, n: u32| {
+        bits |= u128::from(val) << bit_pos;
+        bit_pos += n;
+    };
+    push(0, 1); // small = false
+    push(3, 2); // ysize: 30-bit
+    push(29_999, 30); // ysize = 30000
+    push(0, 3); // ratio = explicit xsize
+    push(3, 2); // xsize: 30-bit
+    push(29_999, 30); // xsize = 30000
+    push(1, 1); // all_default = true
+
+    let mut jxl = vec![0xFF, 0x0A];
+    jxl.extend_from_slice(&bits.to_le_bytes()[..12]);
+
+    let err = tradux_images::jxl::JxlDecoder
+        .decode(&mut Cursor::new(&jxl))
+        .expect_err("30000x30000 JXL must be rejected");
+    assert!(
+        err.to_string().contains("safety limit") || err.to_string().contains("jxl"),
+        "unexpected error: {err}"
+    );
+}

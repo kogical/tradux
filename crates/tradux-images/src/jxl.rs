@@ -28,6 +28,9 @@ use tradux_core::ReadSeek;
 #[cfg(feature = "jxl-decode")]
 use tradux_core::Result;
 
+#[cfg(feature = "jxl-decode")]
+use crate::util;
+
 /// Static format descriptor for JPEG XL.
 #[cfg(feature = "jxl-decode")]
 pub static FORMAT: FormatInfo = FormatInfo {
@@ -54,6 +57,20 @@ impl Decoder for JxlDecoder {
         let jxl = jxl_oxide::JxlImage::builder()
             .read(src)
             .map_err(|err| Error::decode("jxl", err.to_string()))?;
+        let header_channels = jxl
+            .image_header()
+            .metadata
+            .ec_info
+            .len()
+            .saturating_add(3)
+            .max(1);
+        let bytes_per_pixel = header_channels.saturating_mul(4);
+        util::check_decode_bytes(
+            "jxl",
+            jxl.width() as usize,
+            jxl.height() as usize,
+            bytes_per_pixel,
+        )?;
         let render = jxl
             .render_frame(0)
             .map_err(|err| Error::decode("jxl", err.to_string()))?;

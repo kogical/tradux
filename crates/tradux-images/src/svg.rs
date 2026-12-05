@@ -24,6 +24,9 @@ use tradux_core::ReadSeek;
 #[cfg(feature = "svg-decode")]
 use tradux_core::Result;
 
+#[cfg(feature = "svg-decode")]
+use crate::util;
+
 /// Static format descriptor for SVG.
 #[cfg(feature = "svg-decode")]
 pub static FORMAT: FormatInfo = FormatInfo {
@@ -60,6 +63,7 @@ impl Decoder for SvgDecoder {
         let size = tree.size().to_int_size();
         let width = size.width();
         let height = size.height();
+        util::check_decode_bytes("svg", width as usize, height as usize, 4)?;
         let mut pixmap = tiny_skia::Pixmap::new(width, height)
             .ok_or_else(|| Error::decode("svg", "SVG dimensions are zero or too large"))?;
 

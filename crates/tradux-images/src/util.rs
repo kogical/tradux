@@ -1,6 +1,40 @@
 //! Shared pixel conversion, validation, and lossiness helpers for image codecs.
 
 #![cfg(any(
+    feature = "png-decode",
+    feature = "png-encode",
+    feature = "jpeg-decode",
+    feature = "jpeg-encode",
+    feature = "gif-decode",
+    feature = "gif-encode",
+    feature = "webp-decode",
+    feature = "webp-encode",
+    feature = "tiff-decode",
+    feature = "tiff-encode",
+    feature = "bmp-decode",
+    feature = "bmp-encode",
+    feature = "tga-decode",
+    feature = "tga-encode",
+    feature = "pnm-decode",
+    feature = "pnm-encode",
+    feature = "farbfeld-decode",
+    feature = "farbfeld-encode",
+    feature = "qoi-decode",
+    feature = "qoi-encode",
+    feature = "ico-decode",
+    feature = "ico-encode",
+    feature = "icns-decode",
+    feature = "icns-encode",
+    feature = "dds-decode",
+    feature = "dds-encode",
+    feature = "exr-decode",
+    feature = "exr-encode",
+    feature = "jxl-decode",
+    feature = "psd-decode",
+    feature = "svg-decode",
+))]
+
+#[cfg(any(
     feature = "png-encode",
     feature = "jpeg-encode",
     feature = "gif-encode",
@@ -16,18 +50,177 @@
     feature = "dds-encode",
     feature = "exr-encode",
 ))]
-
 use tradux_core::AlphaMode;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::ChannelLayout;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::ColorSpace;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Cost;
 use tradux_core::Error;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Image;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::ImageFrame;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Lossiness;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Media;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Medium;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Metadata;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::Orientation;
 #[cfg(any(
     feature = "jpeg-encode",
@@ -41,7 +234,86 @@ use tradux_core::Orientation;
 ))]
 use tradux_core::PixelData;
 use tradux_core::Result;
+#[cfg(any(
+    feature = "png-encode",
+    feature = "jpeg-encode",
+    feature = "gif-encode",
+    feature = "webp-encode",
+    feature = "tiff-encode",
+    feature = "bmp-encode",
+    feature = "tga-encode",
+    feature = "pnm-encode",
+    feature = "farbfeld-encode",
+    feature = "qoi-encode",
+    feature = "ico-encode",
+    feature = "icns-encode",
+    feature = "dds-encode",
+    feature = "exr-encode",
+))]
 use tradux_core::SampleType;
+
+/// Maximum decoded image buffer size (256 MiB) to prevent OOM `DoS` from crafted headers.
+#[cfg(any(
+    feature = "png-decode",
+    feature = "jpeg-decode",
+    feature = "gif-decode",
+    feature = "webp-decode",
+    feature = "tiff-decode",
+    feature = "bmp-decode",
+    feature = "tga-decode",
+    feature = "pnm-decode",
+    feature = "farbfeld-decode",
+    feature = "ico-decode",
+    feature = "icns-decode",
+    feature = "exr-decode",
+    feature = "jxl-decode",
+    feature = "psd-decode",
+    feature = "svg-decode",
+))]
+pub(crate) const MAX_DECODE_BYTES: usize = 256 * 1024 * 1024;
+
+/// Validate that `width * height * bytes_per_pixel` does not overflow or exceed [`MAX_DECODE_BYTES`].
+#[cfg(any(
+    feature = "gif-decode",
+    feature = "ico-decode",
+    feature = "icns-decode",
+    feature = "exr-decode",
+    feature = "jxl-decode",
+    feature = "psd-decode",
+    feature = "svg-decode",
+))]
+pub(crate) fn check_decode_bytes(
+    format: &'static str,
+    width: usize,
+    height: usize,
+    bytes_per_pixel: usize,
+) -> Result<usize> {
+    let total = width
+        .checked_mul(height)
+        .and_then(|px| px.checked_mul(bytes_per_pixel))
+        .ok_or_else(|| Error::decode(format, "decoded image dimensions overflow usize"))?;
+    if total > MAX_DECODE_BYTES {
+        return Err(Error::decode(
+            format,
+            format!("decoded image buffer ({total} bytes) exceeds 256 MiB safety limit"),
+        ));
+    }
+    Ok(total)
+}
+
+/// Default `image::Limits` capping allocations at [`MAX_DECODE_BYTES`].
+#[cfg(any(
+    feature = "jpeg-decode",
+    feature = "bmp-decode",
+    feature = "tga-decode",
+    feature = "pnm-decode",
+    feature = "farbfeld-decode",
+))]
+pub(crate) fn image_decode_limits() -> image::Limits {
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(MAX_DECODE_BYTES as u64);
+    limits
+}
 
 /// Extract `(&Image, &Metadata)` from [`Media`], or return [`Error::IncompatibleMedium`].
 #[cfg(any(

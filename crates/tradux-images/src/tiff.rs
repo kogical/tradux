@@ -43,7 +43,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "tiff-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "tiff-encode")]
+#[cfg(any(feature = "tiff-decode", feature = "tiff-encode"))]
 use crate::util;
 
 /// Static format descriptor for TIFF.
@@ -69,8 +69,11 @@ impl Decoder for TiffDecoder {
     }
 
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
+        let mut limits = tiff::decoder::Limits::default();
+        limits.decoding_buffer_size = util::MAX_DECODE_BYTES;
         let mut decoder = tiff::decoder::Decoder::new(src)
-            .map_err(|err| Error::decode("tiff", err.to_string()))?;
+            .map_err(|err| Error::decode("tiff", err.to_string()))?
+            .with_limits(limits);
         let (width, height) = decoder
             .dimensions()
             .map_err(|err| Error::decode("tiff", err.to_string()))?;

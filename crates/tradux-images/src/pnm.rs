@@ -39,7 +39,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "pnm-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "pnm-encode")]
+#[cfg(any(feature = "pnm-decode", feature = "pnm-encode"))]
 use crate::util;
 
 /// Static format descriptor for Netpbm (PPM/PGM/PBM/PAM).
@@ -71,8 +71,13 @@ impl Decoder for PnmDecoder {
     }
 
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
+        use image::ImageDecoder as _;
+
         let mut reader = io::BufReader::new(src);
-        let decoder = image::codecs::pnm::PnmDecoder::new(&mut reader)
+        let mut decoder = image::codecs::pnm::PnmDecoder::new(&mut reader)
+            .map_err(|err| Error::decode("pnm", err.to_string()))?;
+        decoder
+            .set_limits(util::image_decode_limits())
             .map_err(|err| Error::decode("pnm", err.to_string()))?;
         let dyn_img = image::DynamicImage::from_decoder(decoder)
             .map_err(|err| Error::decode("pnm", err.to_string()))?;

@@ -33,7 +33,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "exr-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "exr-encode")]
+#[cfg(any(feature = "exr-decode", feature = "exr-encode"))]
 use crate::util;
 
 /// Static format descriptor for `OpenEXR`.
@@ -62,13 +62,31 @@ impl Decoder for ExrDecoder {
         use exr::prelude::ReadChannels as _;
         use exr::prelude::ReadLayers as _;
 
+        // Pre-validate EXR header dimensions before allocating any pixel buffer.
+        let start = src.stream_position()?;
+        {
+            let mut header_reader = io::BufReader::new(&mut *src);
+            let meta = exr::meta::MetaData::read_from_buffered(&mut header_reader, false)
+                .map_err(|err| Error::decode("exr", err.to_string()))?;
+            for header in &meta.headers {
+                let size = header.layer_size;
+                util::check_decode_bytes("exr", size.width(), size.height(), 16)?;
+            }
+        }
+        src.seek(io::SeekFrom::Start(start))?;
+
         let reader = io::BufReader::new(src);
         let exr_image = exr::prelude::read()
             .no_deep_data()
             .largest_resolution_level()
             .rgba_channels(
                 |resolution, _channels| {
-                    let count = resolution.width() * resolution.height() * 4;
+                    let count = resolution
+                        .width()
+                        .checked_mul(resolution.height())
+                        .and_then(|px| px.checked_mul(4))
+                        .unwrap_or(0)
+                        .min(util::MAX_DECODE_BYTES / 4);
                     (
                         resolution.width(),
                         resolution.height(),
@@ -76,11 +94,18 @@ impl Decoder for ExrDecoder {
                     )
                 },
                 |buf, pos, (r, g, b, a): (f32, f32, f32, f32)| {
-                    let idx = (pos.y() * buf.0 + pos.x()) * 4;
-                    buf.2[idx] = r;
-                    buf.2[idx + 1] = g;
-                    buf.2[idx + 2] = b;
-                    buf.2[idx + 3] = a;
+                    if let Some(idx) = pos
+                        .y()
+                        .checked_mul(buf.0)
+                        .and_then(|row| row.checked_add(pos.x()))
+                        .and_then(|px| px.checked_mul(4))
+                        && idx + 3 < buf.2.len()
+                    {
+                        buf.2[idx] = r;
+                        buf.2[idx + 1] = g;
+                        buf.2[idx + 2] = b;
+                        buf.2[idx + 3] = a;
+                    }
                 },
             )
             .first_valid_layer()

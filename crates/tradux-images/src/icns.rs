@@ -38,7 +38,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "icns-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "icns-encode")]
+#[cfg(any(feature = "icns-decode", feature = "icns-encode"))]
 use crate::util;
 
 /// Static format descriptor for ICNS.
@@ -73,6 +73,12 @@ impl Decoder for IcnsDecoder {
                 u64::from(icon_type.pixel_width()) * u64::from(icon_type.pixel_height())
             })
             .ok_or_else(|| Error::decode("icns", "ICNS family contains no icon entries"))?;
+        util::check_decode_bytes(
+            "icns",
+            best_type.pixel_width() as usize,
+            best_type.pixel_height() as usize,
+            4,
+        )?;
         let icon = family
             .get_icon_with_type(best_type)
             .map_err(|err| Error::decode("icns", err.to_string()))?;

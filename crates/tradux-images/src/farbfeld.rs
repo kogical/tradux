@@ -36,7 +36,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "farbfeld-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "farbfeld-encode")]
+#[cfg(any(feature = "farbfeld-decode", feature = "farbfeld-encode"))]
 use crate::util;
 
 /// Static format descriptor for Farbfeld.
@@ -62,8 +62,13 @@ impl Decoder for FarbfeldDecoder {
     }
 
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
+        use image::ImageDecoder as _;
+
         let mut reader = io::BufReader::new(src);
-        let decoder = image::codecs::farbfeld::FarbfeldDecoder::new(&mut reader)
+        let mut decoder = image::codecs::farbfeld::FarbfeldDecoder::new(&mut reader)
+            .map_err(|err| Error::decode("farbfeld", err.to_string()))?;
+        decoder
+            .set_limits(util::image_decode_limits())
             .map_err(|err| Error::decode("farbfeld", err.to_string()))?;
         let dyn_img = image::DynamicImage::from_decoder(decoder)
             .map_err(|err| Error::decode("farbfeld", err.to_string()))?;

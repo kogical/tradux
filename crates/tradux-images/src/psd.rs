@@ -23,6 +23,9 @@ use tradux_core::ReadSeek;
 #[cfg(feature = "psd-decode")]
 use tradux_core::Result;
 
+#[cfg(feature = "psd-decode")]
+use crate::util;
+
 /// Static format descriptor for Adobe Photoshop PSD.
 #[cfg(feature = "psd-decode")]
 pub static FORMAT: FormatInfo = FormatInfo {
@@ -48,6 +51,11 @@ impl Decoder for PsdDecoder {
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
         let mut bytes = Vec::new();
         src.read_to_end(&mut bytes)?;
+        if bytes.len() >= 26 && &bytes[0..4] == b"8BPS" {
+            let hdr_h = u32::from_be_bytes([bytes[14], bytes[15], bytes[16], bytes[17]]) as usize;
+            let hdr_w = u32::from_be_bytes([bytes[18], bytes[19], bytes[20], bytes[21]]) as usize;
+            util::check_decode_bytes("psd", hdr_w, hdr_h, 4)?;
+        }
         let psd =
             psd::Psd::from_bytes(&bytes).map_err(|err| Error::decode("psd", err.to_string()))?;
         let width = psd.width();

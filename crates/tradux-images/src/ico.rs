@@ -38,7 +38,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "ico-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "ico-encode")]
+#[cfg(any(feature = "ico-decode", feature = "ico-encode"))]
 use crate::util;
 
 /// Maximum icon dimension supported by ICO (256x256).
@@ -75,6 +75,7 @@ impl Decoder for IcoDecoder {
             .iter()
             .max_by_key(|entry| u64::from(entry.width()) * u64::from(entry.height()))
             .ok_or_else(|| Error::decode("ico", "ICO directory contains no entries"))?;
+        util::check_decode_bytes("ico", best.width() as usize, best.height() as usize, 4)?;
         let decoded = best
             .decode()
             .map_err(|err| Error::decode("ico", err.to_string()))?;

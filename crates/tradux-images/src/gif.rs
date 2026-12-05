@@ -41,7 +41,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "gif-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "gif-encode")]
+#[cfg(any(feature = "gif-decode", feature = "gif-encode"))]
 use crate::util;
 
 /// Static format descriptor for GIF.
@@ -69,22 +69,36 @@ impl Decoder for GifDecoder {
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
         let mut options = gif::DecodeOptions::new();
         options.set_color_output(gif::ColorOutput::RGBA);
+        if let Some(limit) = std::num::NonZeroU64::new(util::MAX_DECODE_BYTES as u64) {
+            options.set_memory_limit(gif::MemoryLimit::Bytes(limit));
+        }
         let mut decoder = options
             .read_info(src)
             .map_err(|err| Error::decode("gif", err.to_string()))?;
 
         let canvas_w = u32::from(decoder.width());
         let canvas_h = u32::from(decoder.height());
+        util::check_decode_bytes("gif", canvas_w as usize, canvas_h as usize, 4)?;
         let loop_count = match decoder.repeat() {
             gif::Repeat::Infinite => Some(0),
             gif::Repeat::Finite(n) => Some(u32::from(n)),
         };
 
         let mut frames = Vec::new();
+        let mut total_bytes = 0_usize;
         while let Some(frame) = decoder
             .read_next_frame()
             .map_err(|err| Error::decode("gif", err.to_string()))?
         {
+            total_bytes = total_bytes
+                .checked_add(frame.buffer.len())
+                .ok_or_else(|| Error::decode("gif", "animated GIF total size overflows usize"))?;
+            if total_bytes > util::MAX_DECODE_BYTES {
+                return Err(Error::decode(
+                    "gif",
+                    "decoded animated GIF exceeds 256 MiB safety limit",
+                ));
+            }
             let mut img_frame = ImageFrame::new(
                 u32::from(frame.width),
                 u32::from(frame.height),

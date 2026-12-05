@@ -38,7 +38,7 @@ use tradux_core::Encoder;
 #[cfg(feature = "tga-encode")]
 use tradux_core::Lossiness;
 
-#[cfg(feature = "tga-encode")]
+#[cfg(any(feature = "tga-decode", feature = "tga-encode"))]
 use crate::util;
 
 /// Static format descriptor for TGA.
@@ -64,8 +64,13 @@ impl Decoder for TgaDecoder {
     }
 
     fn decode(&self, src: &mut dyn ReadSeek) -> Result<Media> {
+        use image::ImageDecoder as _;
+
         let mut reader = io::BufReader::new(src);
-        let decoder = image::codecs::tga::TgaDecoder::new(&mut reader)
+        let mut decoder = image::codecs::tga::TgaDecoder::new(&mut reader)
+            .map_err(|err| Error::decode("tga", err.to_string()))?;
+        decoder
+            .set_limits(util::image_decode_limits())
             .map_err(|err| Error::decode("tga", err.to_string()))?;
         let dyn_img = image::DynamicImage::from_decoder(decoder)
             .map_err(|err| Error::decode("tga", err.to_string()))?;
