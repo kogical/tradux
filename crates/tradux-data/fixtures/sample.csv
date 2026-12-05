@@ -1,0 +1,4 @@
+name,kind,license
+json,text,MIT
+cbor,binary,Apache-2.0
+nbt,binary,MIT

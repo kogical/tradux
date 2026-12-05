@@ -58,8 +58,16 @@ pub enum Medium {
     Archive,
     /// Semantic document AST (Markdown, HTML, DOCX, Typst, ...).
     Document,
+    /// Tabular spreadsheet workbook (XLSX, ODS, CSV, ...).
+    Spreadsheet,
     /// Fixed-layout document (PDF, PostScript, ...).
     FixedLayout,
+    /// Font data (TTF, OTF, WOFF, WOFF2, ...).
+    Font,
+    /// 3D mesh / scene (OBJ, STL, PLY, glTF, ...).
+    Mesh3d,
+    /// Source or compiled code (WAT, WASM, ...).
+    Code,
     /// Custom or domain-specific medium identified by a static name.
     Other(&'static str),
 }
@@ -73,7 +81,11 @@ impl fmt::Display for Medium {
             Self::SymbolicAudio => f.write_str("symbolic-audio"),
             Self::Archive => f.write_str("archive"),
             Self::Document => f.write_str("document"),
+            Self::Spreadsheet => f.write_str("spreadsheet"),
             Self::FixedLayout => f.write_str("fixed-layout"),
+            Self::Font => f.write_str("font"),
+            Self::Mesh3d => f.write_str("mesh3d"),
+            Self::Code => f.write_str("code"),
             Self::Other(name) => f.write_str(name),
         }
     }

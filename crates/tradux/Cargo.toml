@@ -14,6 +14,16 @@ categories.workspace = true
 [dependencies]
 tradux-core.workspace = true
 tokio.workspace = true
+tradux-data = { path = "../tradux-data", version = "0.0.0", optional = true }
+tradux-images = { path = "../tradux-images", version = "0.0.0", optional = true }
+tradux-audio = { path = "../tradux-audio", version = "0.0.0", optional = true }
+tradux-archives = { path = "../tradux-archives", version = "0.0.0", optional = true }
+tradux-documents = { path = "../tradux-documents", version = "0.0.0", optional = true }
+tradux-fonts = { path = "../tradux-fonts", version = "0.0.0", optional = true }
+tradux-models3d = { path = "../tradux-models3d", version = "0.0.0", optional = true }
+tradux-code = { path = "../tradux-code", version = "0.0.0", optional = true }
+tradux-niche = { path = "../tradux-niche", version = "0.0.0", optional = true }
+tradux-adapters = { path = "../tradux-adapters", version = "0.0.0", optional = true }
 
 [features]
 default = ["wasm-safe"]
@@ -21,14 +31,229 @@ default = ["wasm-safe"]
 wasm-safe = []
 parallel = []
 
-images = []
-audio = []
-archives = []
-data = []
-documents = []
-fonts = []
-models3d = []
-full = ["images", "audio", "archives", "data", "documents", "fonts", "models3d", "parallel"]
+json = ["tradux-data/json"]
+yaml = ["tradux-data/yaml"]
+toml = ["tradux-data/toml"]
+bson = ["tradux-data/bson"]
+cbor = ["tradux-data/cbor"]
+msgpack = ["tradux-data/msgpack"]
+csv = ["tradux-data/csv"]
+plist = ["tradux-data/plist"]
+nbt = ["tradux-data/nbt"]
+
+png = ["tradux-images/png"]
+jpeg = ["tradux-images/jpeg"]
+gif = ["tradux-images/gif"]
+webp = ["tradux-images/webp"]
+tiff = ["tradux-images/tiff"]
+bmp = ["tradux-images/bmp"]
+tga = ["tradux-images/tga"]
+pnm = ["tradux-images/pnm"]
+farbfeld = ["tradux-images/farbfeld"]
+qoi = ["tradux-images/qoi"]
+ico = ["tradux-images/ico"]
+icns = ["tradux-images/icns"]
+dds = ["tradux-images/dds"]
+exr = ["tradux-images/exr"]
+jxl = ["tradux-images/jxl"]
+psd = ["tradux-images/psd"]
+svg = ["tradux-images/svg"]
+
+wav = ["tradux-audio/wav"]
+flac = ["tradux-audio/flac"]
+ogg = ["tradux-audio/ogg"]
+mp3 = ["tradux-audio/mp3"]
+aac = ["tradux-audio/aac"]
+alac = ["tradux-audio/alac"]
+caf = ["tradux-audio/caf"]
+aiff = ["tradux-audio/aiff"]
+au = ["tradux-audio/au"]
+pcm = ["tradux-audio/pcm"]
+midi = ["tradux-audio/midi"]
+midi-synth = ["tradux-audio/midi-synth"]
+
+tar = ["tradux-archives/tar"]
+tar-gz = ["tradux-archives/tar-gz"]
+tar-bz2 = ["tradux-archives/tar-bz2"]
+tar-xz = ["tradux-archives/tar-xz"]
+tar-zst = ["tradux-archives/tar-zst"]
+zip = ["tradux-archives/zip"]
+7z = ["tradux-archives/7z"]
+lzh = ["tradux-archives/lzh"]
+cpio = ["tradux-archives/cpio"]
+ar = ["tradux-archives/ar"]
+gzip = ["tradux-archives/gzip"]
+zlib = ["tradux-archives/zlib"]
+bzip2 = ["tradux-archives/bzip2"]
+xz = ["tradux-archives/xz"]
+lzma = ["tradux-archives/lzma"]
+zstd = ["tradux-archives/zstd"]
+brotli = ["tradux-archives/brotli"]
+lz4 = ["tradux-archives/lz4"]
+
+markdown = ["tradux-documents/markdown"]
+html = ["tradux-documents/html"]
+typst = ["tradux-documents/typst"]
+docx = ["tradux-documents/docx"]
+epub = ["tradux-documents/epub"]
+txt = ["tradux-documents/txt"]
+rtf = ["tradux-documents/rtf"]
+srt = ["tradux-documents/srt"]
+vtt = ["tradux-documents/vtt"]
+xlsx = ["tradux-documents/xlsx"]
+ods = ["tradux-documents/ods"]
+pdf = ["tradux-documents/pdf"]
+
+ttf = ["tradux-fonts/ttf"]
+otf = ["tradux-fonts/otf"]
+woff = ["tradux-fonts/woff"]
+woff2 = ["tradux-fonts/woff2"]
+bdf = ["tradux-fonts/bdf"]
+
+obj = ["tradux-models3d/obj"]
+stl = ["tradux-models3d/stl"]
+ply = ["tradux-models3d/ply"]
+gltf = ["tradux-models3d/gltf"]
+glb = ["tradux-models3d/glb"]
+off = ["tradux-models3d/off"]
+
+wat = ["tradux-code/wat"]
+wasm = ["tradux-code/wasm"]
+
+vox = ["tradux-niche/vox"]
+ini = ["tradux-niche/ini"]
+properties = ["tradux-niche/properties"]
+dotenv = ["tradux-niche/dotenv"]
+bencode = ["tradux-niche/bencode"]
+sexp = ["tradux-niche/sexp"]
+xbm = ["tradux-niche/xbm"]
+ihex = ["tradux-niche/ihex"]
+srec = ["tradux-niche/srec"]
+
+data-spreadsheet = ["tradux-adapters/data-spreadsheet"]
+data-document = ["tradux-adapters/data-document"]
+spreadsheet-document = ["tradux-adapters/spreadsheet-document"]
+archive-data = ["tradux-adapters/archive-data"]
+audio-image = ["tradux-adapters/audio-image"]
+font-image = ["tradux-adapters/font-image"]
+image-document = ["tradux-adapters/image-document"]
+code-document = ["tradux-adapters/code-document"]
+
+data = [
+  "json",
+  "yaml",
+  "toml",
+  "bson",
+  "cbor",
+  "msgpack",
+  "csv",
+  "plist",
+  "nbt",
+]
+images = [
+  "png",
+  "jpeg",
+  "gif",
+  "webp",
+  "tiff",
+  "bmp",
+  "tga",
+  "pnm",
+  "farbfeld",
+  "qoi",
+  "ico",
+  "icns",
+  "dds",
+  "exr",
+  "jxl",
+  "psd",
+  "svg",
+]
+audio = [
+  "wav",
+  "flac",
+  "ogg",
+  "mp3",
+  "aac",
+  "alac",
+  "caf",
+  "aiff",
+  "au",
+  "pcm",
+  "midi",
+  "midi-synth",
+]
+archives = [
+  "tar",
+  "tar-gz",
+  "tar-bz2",
+  "tar-xz",
+  "tar-zst",
+  "zip",
+  "7z",
+  "lzh",
+  "cpio",
+  "ar",
+  "gzip",
+  "zlib",
+  "bzip2",
+  "xz",
+  "lzma",
+  "zstd",
+  "brotli",
+  "lz4",
+]
+documents = [
+  "markdown",
+  "html",
+  "typst",
+  "docx",
+  "epub",
+  "txt",
+  "rtf",
+  "srt",
+  "vtt",
+  "xlsx",
+  "ods",
+  "pdf",
+]
+fonts = ["ttf", "otf", "woff", "woff2", "bdf"]
+models3d = ["obj", "stl", "ply", "gltf", "glb", "off"]
+code = ["wat", "wasm"]
+niche = [
+  "vox",
+  "ini",
+  "properties",
+  "dotenv",
+  "bencode",
+  "sexp",
+  "xbm",
+  "ihex",
+  "srec",
+]
+adapters = [
+  "data-spreadsheet",
+  "data-document",
+  "spreadsheet-document",
+  "archive-data",
+  "audio-image",
+  "font-image",
+  "image-document",
+  "code-document",
+]
+full = [
+  "data",
+  "images",
+  "audio",
+  "archives",
+  "documents",
+  "fonts",
+  "models3d",
+  "code",
+  "niche",
+  "adapters",
+  "parallel",
+]
 
 [lints]
 workspace = true

@@ -1,0 +1,141 @@
+[package]
+name = "tradux-archives"
+description = "Pure-Rust archive and compression format handlers for Tradux."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+tar = { version = "0.4.46", optional = true }
+zip = { version = "9.9.0", default-features = false, features = [
+  "deflate-flate2-zlib-rs",
+  "bzip2",
+  "lzma",
+  "xz",
+  "ppmd",
+  "deflate64",
+], optional = true }
+sevenz-rust2 = { version = "0.27.0", default-features = false, features = [
+  "bzip2",
+  "compress",
+  "ppmd",
+  "util",
+], optional = true }
+delharc = { version = "0.8.0", default-features = false, features = [
+  "lh1",
+  "lz",
+  "pm",
+], optional = true }
+flate2 = { version = "1.1.11", optional = true }
+bzip2 = { version = "0.6.1", optional = true }
+lzma-rs = { version = "0.3.0", optional = true }
+ruzstd = { version = "0.9.1", optional = true }
+brotli = { version = "9.1.5", optional = true }
+lz4_flex = { version = "0.14.2", optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[features]
+default = []
+
+tar-decode = ["dep:tar"]
+tar-encode = ["dep:tar"]
+tar = ["tar-decode", "tar-encode"]
+
+tar-gz-decode = ["dep:tar", "dep:flate2"]
+tar-gz-encode = ["dep:tar", "dep:flate2"]
+tar-gz = ["tar-gz-decode", "tar-gz-encode"]
+
+tar-bz2-decode = ["dep:tar", "dep:bzip2"]
+tar-bz2-encode = ["dep:tar", "dep:bzip2"]
+tar-bz2 = ["tar-bz2-decode", "tar-bz2-encode"]
+
+tar-xz-decode = ["dep:tar", "dep:lzma-rs"]
+tar-xz-encode = ["dep:tar", "dep:lzma-rs"]
+tar-xz = ["tar-xz-decode", "tar-xz-encode"]
+
+tar-zst-decode = ["dep:tar", "dep:ruzstd"]
+tar-zst-encode = ["dep:tar", "dep:ruzstd"]
+tar-zst = ["tar-zst-decode", "tar-zst-encode"]
+
+zip-decode = ["dep:zip"]
+zip-encode = ["dep:zip"]
+zip = ["zip-decode", "zip-encode"]
+
+7z-decode = ["dep:sevenz-rust2"]
+7z-encode = ["dep:sevenz-rust2"]
+7z = ["7z-decode", "7z-encode"]
+
+lzh-decode = ["dep:delharc"]
+lzh = ["lzh-decode"]
+
+cpio-decode = []
+cpio-encode = []
+cpio = ["cpio-decode", "cpio-encode"]
+
+ar-decode = []
+ar-encode = []
+ar = ["ar-decode", "ar-encode"]
+
+gzip-decode = ["dep:flate2"]
+gzip-encode = ["dep:flate2"]
+gzip = ["gzip-decode", "gzip-encode"]
+
+zlib-decode = ["dep:flate2"]
+zlib-encode = ["dep:flate2"]
+zlib = ["zlib-decode", "zlib-encode"]
+
+bzip2-decode = ["dep:bzip2"]
+bzip2-encode = ["dep:bzip2"]
+bzip2 = ["bzip2-decode", "bzip2-encode"]
+
+xz-decode = ["dep:lzma-rs"]
+xz-encode = ["dep:lzma-rs"]
+xz = ["xz-decode", "xz-encode"]
+
+lzma-decode = ["dep:lzma-rs"]
+lzma-encode = ["dep:lzma-rs"]
+lzma = ["lzma-decode", "lzma-encode"]
+
+zstd-decode = ["dep:ruzstd"]
+zstd-encode = ["dep:ruzstd"]
+zstd = ["zstd-decode", "zstd-encode"]
+
+brotli-decode = ["dep:brotli"]
+brotli-encode = ["dep:brotli"]
+brotli = ["brotli-decode", "brotli-encode"]
+
+lz4-decode = ["dep:lz4_flex"]
+lz4-encode = ["dep:lz4_flex"]
+lz4 = ["lz4-decode", "lz4-encode"]
+
+all = [
+  "tar",
+  "tar-gz",
+  "tar-bz2",
+  "tar-xz",
+  "tar-zst",
+  "zip",
+  "7z",
+  "lzh",
+  "cpio",
+  "ar",
+  "gzip",
+  "zlib",
+  "bzip2",
+  "xz",
+  "lzma",
+  "zstd",
+  "brotli",
+  "lz4",
+]
+
+[lints]
+workspace = true

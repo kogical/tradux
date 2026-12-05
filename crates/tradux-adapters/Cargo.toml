@@ -1,0 +1,51 @@
+[package]
+name = "tradux-adapters"
+description = "Cross-medium conversion adapters for Tradux"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+fontdue = { version = "0.9.5", optional = true }
+
+[dev-dependencies]
+tradux-archives = { path = "../tradux-archives", features = ["tar"] }
+tradux-audio = { path = "../tradux-audio", features = [
+  "wav",
+  "midi",
+  "midi-synth",
+] }
+tradux-code = { path = "../tradux-code", features = ["wat"] }
+tradux-data = { path = "../tradux-data", features = ["json", "csv", "yaml"] }
+tradux-fonts = { path = "../tradux-fonts", features = ["bdf", "ttf"] }
+
+[features]
+default = []
+data-spreadsheet = []
+data-document = []
+spreadsheet-document = []
+archive-data = []
+audio-image = []
+font-image = ["dep:fontdue"]
+image-document = []
+code-document = []
+all = [
+  "data-spreadsheet",
+  "data-document",
+  "spreadsheet-document",
+  "archive-data",
+  "audio-image",
+  "font-image",
+  "image-document",
+  "code-document",
+]
+
+[lints]
+workspace = true

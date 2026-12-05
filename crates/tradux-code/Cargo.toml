@@ -1,0 +1,32 @@
+[package]
+name = "tradux-code"
+description = "WebAssembly Text (WAT) and WebAssembly binary (WASM) format handlers for Tradux."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+wasmprinter = { version = "0.264.0", optional = true }
+wat = { version = "1.264.0", optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[features]
+default = []
+wat-decode = ["dep:wat"]
+wat-encode = ["dep:wasmprinter"]
+wat = ["wat-decode", "wat-encode"]
+wasm-decode = ["dep:wasmprinter"]
+wasm-encode = ["dep:wat"]
+wasm = ["wasm-decode", "wasm-encode"]
+all = ["wat", "wasm"]
+
+[lints]
+workspace = true

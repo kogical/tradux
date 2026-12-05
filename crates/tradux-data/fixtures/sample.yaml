@@ -1,0 +1,12 @@
+---
+name: tradux
+version: 1
+pi: 3.14159
+active: true
+tags:
+  - rust
+  - wasm
+  - data
+meta:
+  author: tradux
+  year: 2026
