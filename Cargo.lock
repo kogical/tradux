@@ -78,6 +78,13 @@ name = "tradux-core"
 version = "0.0.0"
 
 [[package]]
+name = "tradux-test-harness"
+version = "0.0.0"
+dependencies = [
+ "tradux-core",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,18 @@
+[package]
+name = "tradux-test-harness"
+description = "Round-trip matrix test harness and regression report checker for Tradux"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+
+[lints]
+workspace = true

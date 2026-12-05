@@ -419,6 +419,6 @@ fn graph_reports_unknown_no_path_and_all_failed() {
 
     let mut meta = Metadata::new();
     meta.insert("author", "tradux");
-    assert_eq!(meta.get("author"), Some("tradux"));
+    assert_eq!(meta.get_text("author"), Some("tradux"));
     assert_eq!(meta.len(), 1);
 }

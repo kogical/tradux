@@ -13,7 +13,8 @@ Tradux: pure-Rust, WASM-ready library converting between many file formats. Hub-
 
 ## Workflow
 
-- Open a new branch before starting work if currently on `main`.
+- Open a new branch before starting work if currently on `main`. Do not prefix branch names with a harness, provider, or model name (use `fix/fix-something`, not `claude-code/fix/fix-something`).
+- Always use Conventional Commits (e.g. `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`) for commit messages.
 - Use `just` for everything: `just` lists recipes; `just fmt` before committing; `just ci` must pass (it is exactly what CI runs).
 - Root `justfile` only delegates: recipe logic goes in `scripts/just/<area>.just`, shell scripts in `scripts/bash/`. See `docs/development.md`.
 - Config files stay comment-free; rationale goes in `docs/`.

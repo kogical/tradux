@@ -18,7 +18,9 @@ use tokio::io::AsyncWriteExt as _;
 
 pub use tradux_core;
 pub use tradux_core::Adapter;
+pub use tradux_core::AnonymizePolicy;
 pub use tradux_core::ConversionGraph;
+pub use tradux_core::ConversionOptions;
 pub use tradux_core::ConversionPlan;
 pub use tradux_core::ConversionReport;
 pub use tradux_core::Cost;
@@ -32,6 +34,9 @@ pub use tradux_core::Lossiness;
 pub use tradux_core::Media;
 pub use tradux_core::Medium;
 pub use tradux_core::Metadata;
+pub use tradux_core::MetadataCategory;
+pub use tradux_core::MetadataEntry;
+pub use tradux_core::MetadataValue;
 pub use tradux_core::PlanStep;
 pub use tradux_core::ReadSeek;
 pub use tradux_core::Registry;
@@ -96,11 +101,32 @@ impl Tradux {
         to: impl Into<FormatId>,
         input: &[u8],
     ) -> Result<(Vec<u8>, ConversionReport)> {
+        self.convert_bytes_with_options(from, to, input, &ConversionOptions::new())
+    }
+
+    /// Synchronously convert an in-memory byte slice from `from` to `to` with
+    /// explicit [`ConversionOptions`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`Error`] if planning or every candidate conversion path
+    /// fails.
+    pub fn convert_bytes_with_options(
+        &self,
+        from: impl Into<FormatId>,
+        to: impl Into<FormatId>,
+        input: &[u8],
+        options: &ConversionOptions,
+    ) -> Result<(Vec<u8>, ConversionReport)> {
         let mut src = Cursor::new(input);
         let mut dst = Vec::new();
-        let report = self
-            .graph
-            .convert(&from.into(), &to.into(), &mut src, &mut dst)?;
+        let report = self.graph.convert_with_options(
+            &from.into(),
+            &to.into(),
+            &mut src,
+            &mut dst,
+            options,
+        )?;
         Ok((dst, report))
     }
 
@@ -115,8 +141,31 @@ impl Tradux {
         &self,
         from: impl Into<FormatId>,
         to: impl Into<FormatId>,
+        src: R,
+        dst: W,
+    ) -> Result<ConversionReport>
+    where
+        R: AsyncRead + Unpin,
+        W: AsyncWrite + Unpin,
+    {
+        self.convert_with_options(from, to, src, dst, &ConversionOptions::new())
+            .await
+    }
+
+    /// Asynchronously convert from a tokio [`AsyncRead`] stream to a tokio
+    /// [`AsyncWrite`] stream with explicit [`ConversionOptions`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Io`] on stream I/O failure, or any conversion error
+    /// from [`ConversionGraph::convert_with_options`].
+    pub async fn convert_with_options<R, W>(
+        &self,
+        from: impl Into<FormatId>,
+        to: impl Into<FormatId>,
         mut src: R,
         mut dst: W,
+        options: &ConversionOptions,
     ) -> Result<ConversionReport>
     where
         R: AsyncRead + Unpin,
@@ -125,7 +174,7 @@ impl Tradux {
         let mut input = Vec::new();
         src.read_to_end(&mut input).await?;
 
-        let (output, report) = self.convert_bytes(from, to, &input)?;
+        let (output, report) = self.convert_bytes_with_options(from, to, &input, options)?;
         dst.write_all(&output).await?;
         dst.flush().await?;
         Ok(report)
