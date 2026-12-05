@@ -1,0 +1,46 @@
+[package]
+name = "tradux-fonts"
+description = "Font format decoders and encoders (TTF, OTF, WOFF, WOFF2, BDF) for Tradux"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = []
+ttf-decode = ["dep:read-fonts"]
+ttf-encode = ["dep:read-fonts"]
+ttf = ["ttf-decode", "ttf-encode"]
+otf-decode = ["dep:read-fonts"]
+otf-encode = ["dep:read-fonts"]
+otf = ["otf-decode", "otf-encode"]
+woff-decode = ["dep:wuff", "dep:read-fonts"]
+woff-encode = ["dep:flate2"]
+woff = ["woff-decode", "woff-encode"]
+woff2-decode = ["dep:wuff", "dep:read-fonts"]
+woff2-encode = ["dep:ttf2woff2"]
+woff2 = ["woff2-decode", "woff2-encode"]
+bdf-decode = []
+bdf-encode = ["dep:read-fonts"]
+bdf = ["bdf-decode", "bdf-encode"]
+all = ["ttf", "otf", "woff", "woff2", "bdf"]
+
+[dependencies]
+tradux-core.workspace = true
+read-fonts = { version = "0.47", optional = true }
+wuff = { version = "0.2.10", optional = true }
+flate2 = { version = "1.1.11", default-features = false, features = [
+  "rust_backend",
+], optional = true }
+ttf2woff2 = { version = "0.14.1", default-features = false, optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[lints]
+workspace = true
