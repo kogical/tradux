@@ -1,0 +1,11 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+
+disallowed-methods = [
+  { path = "std::thread::spawn", reason = "no threads on wasm32-unknown-unknown; use the worker-pool abstraction" },
+  { path = "std::time::Instant::now", reason = "panics on wasm32-unknown-unknown" },
+  { path = "std::time::SystemTime::now", reason = "panics on wasm32-unknown-unknown" },
+  { path = "tokio::task::spawn_blocking", reason = "panics without threads (WASM); use the worker-pool abstraction" },
+]

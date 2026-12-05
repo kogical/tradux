@@ -1,0 +1,44 @@
+[graph]
+all-features = true
+
+[advisories]
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unlicense",
+  "CC0-1.0",
+  "Unicode-3.0",
+]
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+  { name = "cc", reason = "no C dependencies" },
+  { name = "cmake", reason = "no C dependencies" },
+  { name = "bindgen", reason = "no C dependencies" },
+  { name = "pkg-config", reason = "no C dependencies" },
+  { name = "nasm-rs", reason = "no C/assembly dependencies" },
+  { name = "imagequant", reason = "GPL-3.0-or-later" },
+  { name = "epub", reason = "GPL-3.0-or-later" },
+  { name = "mupdf", reason = "AGPL" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

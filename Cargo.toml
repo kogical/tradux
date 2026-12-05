@@ -1,0 +1,77 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kogical/tradux"
+authors = ["Tradux contributors"]
+keywords = ["convert", "file-format", "wasm", "codec", "conversion"]
+categories = ["encoding", "multimedia", "parser-implementations", "wasm"]
+
+[workspace.dependencies]
+tradux-core = { path = "crates/tradux-core", version = "0.0.0" }
+tokio = { version = "1.54", default-features = false, features = [
+  "rt",
+  "sync",
+  "macros",
+  "io-util",
+] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+unused_crate_dependencies = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+module_name_repetitions = "allow"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+unwrap_used = "warn"
+undocumented_unsafe_blocks = "warn"
+allow_attributes_without_reason = "warn"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "warn"
+private_intra_doc_links = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.bench]
+inherits = "release"
+debug = "line-tables-only"
+strip = "none"
+
+[profile.profiling]
+inherits = "release"
+debug = true
+strip = "none"
+
+[profile.release-wasm]
+inherits = "release"
+opt-level = "s"
+strip = "symbols"
+panic = "abort"

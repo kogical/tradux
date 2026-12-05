@@ -1,0 +1,8 @@
+[files]
+extend-exclude = ["target/", "*.lock", "tests/corpus/", "fuzz/corpus/"]
+
+[default.extend-words]
+traducere = "traducere"
+
+[default.extend-identifiers]
+flate2 = "flate2"
