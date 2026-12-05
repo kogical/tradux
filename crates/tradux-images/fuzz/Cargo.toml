@@ -1,0 +1,134 @@
+[package]
+name = "tradux-images-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tradux-core = { path = "../../tradux-core" }
+tradux-images = { path = "..", features = ["all"] }
+
+[workspace]
+
+[[bin]]
+name = "decode_bmp"
+path = "fuzz_targets/decode_bmp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_dds"
+path = "fuzz_targets/decode_dds.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_exr"
+path = "fuzz_targets/decode_exr.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_farbfeld"
+path = "fuzz_targets/decode_farbfeld.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_gif"
+path = "fuzz_targets/decode_gif.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_icns"
+path = "fuzz_targets/decode_icns.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_ico"
+path = "fuzz_targets/decode_ico.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_jpeg"
+path = "fuzz_targets/decode_jpeg.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_jxl"
+path = "fuzz_targets/decode_jxl.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_png"
+path = "fuzz_targets/decode_png.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_pnm"
+path = "fuzz_targets/decode_pnm.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_psd"
+path = "fuzz_targets/decode_psd.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_qoi"
+path = "fuzz_targets/decode_qoi.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_svg"
+path = "fuzz_targets/decode_svg.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_tga"
+path = "fuzz_targets/decode_tga.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_tiff"
+path = "fuzz_targets/decode_tiff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "decode_webp"
+path = "fuzz_targets/decode_webp.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,127 @@
+[package]
+name = "tradux-images"
+description = "Pure-Rust, WASM-ready image format decoders and encoders for Tradux."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tradux-core.workspace = true
+png = { version = "0.18.1", optional = true }
+image = { version = "0.25.10", default-features = false, optional = true }
+gif = { version = "0.14.2", optional = true }
+image-webp = { version = "0.2.5", optional = true }
+tiff = { version = "0.11.3", optional = true }
+qoi = { version = "0.4.1", optional = true }
+ico = { version = "0.6.0", optional = true }
+icns = { version = "0.5.0", optional = true }
+ddsfile = { version = "0.6.0", optional = true }
+exr = { version = "1.74.3", optional = true }
+jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
+psd = { version = "0.3.5", optional = true }
+resvg = { version = "0.50.0", default-features = false, features = [
+  "svgz",
+  "text",
+  "raster-images",
+], optional = true }
+usvg = { version = "0.50.0", default-features = false, optional = true }
+tiny-skia = { version = "0.12.0", optional = true }
+
+[dev-dependencies]
+tradux-test-harness = { path = "../tradux-test-harness" }
+
+[features]
+default = []
+
+png-decode = ["dep:png"]
+png-encode = ["dep:png"]
+png = ["png-decode", "png-encode"]
+
+jpeg-decode = ["dep:image", "image/jpeg"]
+jpeg-encode = ["dep:image", "image/jpeg"]
+jpeg = ["jpeg-decode", "jpeg-encode"]
+
+gif-decode = ["dep:gif"]
+gif-encode = ["dep:gif"]
+gif = ["gif-decode", "gif-encode"]
+
+webp-decode = ["dep:image-webp"]
+webp-encode = ["dep:image-webp"]
+webp = ["webp-decode", "webp-encode"]
+
+tiff-decode = ["dep:tiff"]
+tiff-encode = ["dep:tiff"]
+tiff = ["tiff-decode", "tiff-encode"]
+
+bmp-decode = ["dep:image", "image/bmp"]
+bmp-encode = ["dep:image", "image/bmp"]
+bmp = ["bmp-decode", "bmp-encode"]
+
+tga-decode = ["dep:image", "image/tga"]
+tga-encode = ["dep:image", "image/tga"]
+tga = ["tga-decode", "tga-encode"]
+
+pnm-decode = ["dep:image", "image/pnm"]
+pnm-encode = ["dep:image", "image/pnm"]
+pnm = ["pnm-decode", "pnm-encode"]
+
+farbfeld-decode = ["dep:image", "image/ff"]
+farbfeld-encode = ["dep:image", "image/ff"]
+farbfeld = ["farbfeld-decode", "farbfeld-encode"]
+
+qoi-decode = ["dep:qoi"]
+qoi-encode = ["dep:qoi"]
+qoi = ["qoi-decode", "qoi-encode"]
+
+ico-decode = ["dep:ico"]
+ico-encode = ["dep:ico"]
+ico = ["ico-decode", "ico-encode"]
+
+icns-decode = ["dep:icns"]
+icns-encode = ["dep:icns"]
+icns = ["icns-decode", "icns-encode"]
+
+dds-decode = ["dep:ddsfile"]
+dds-encode = ["dep:ddsfile"]
+dds = ["dds-decode", "dds-encode"]
+
+exr-decode = ["dep:exr"]
+exr-encode = ["dep:exr"]
+exr = ["exr-decode", "exr-encode"]
+
+jxl-decode = ["dep:jxl-oxide"]
+jxl = ["jxl-decode"]
+
+psd-decode = ["dep:psd"]
+psd = ["psd-decode"]
+
+svg-decode = ["dep:resvg", "dep:usvg", "dep:tiny-skia"]
+svg = ["svg-decode"]
+
+all = [
+  "png",
+  "jpeg",
+  "gif",
+  "webp",
+  "tiff",
+  "bmp",
+  "tga",
+  "pnm",
+  "farbfeld",
+  "qoi",
+  "ico",
+  "icns",
+  "dds",
+  "exr",
+  "jxl",
+  "psd",
+  "svg",
+]
+
+[lints]
+workspace = true
