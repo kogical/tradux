@@ -220,10 +220,13 @@ impl Decoder for AiffDecoder {
 
         let comm =
             comm.ok_or_else(|| Error::decode(AIFF_FORMAT.id.clone(), "missing AIFF COMM chunk"))?;
-        if comm.channels == 0 {
+        if comm.channels == 0 || comm.channels > 256 {
             return Err(Error::decode(
                 AIFF_FORMAT.id.clone(),
-                "AIFF stream reports zero channels",
+                format!(
+                    "AIFF channel count {} out of supported range 1..=256",
+                    comm.channels
+                ),
             ));
         }
 

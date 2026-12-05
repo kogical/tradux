@@ -52,6 +52,8 @@ pub static AU_FORMAT: FormatInfo = FormatInfo {
 const AU_MAGIC: u32 = 0x2E73_6E64; // ".snd"
 #[cfg(feature = "au-decode")]
 const AU_UNKNOWN_SIZE: u32 = 0xFFFF_FFFF;
+#[cfg(feature = "au-decode")]
+const MAX_AU_CHANNELS: usize = 256;
 
 /// Sample encoding used by [`AuEncoder`].
 #[cfg(feature = "au-encode")]
@@ -153,6 +155,12 @@ impl Decoder for AuDecoder {
             return Err(Error::decode(
                 AU_FORMAT.id.clone(),
                 "AU header has zero sample rate or zero channels",
+            ));
+        }
+        if ch_count > MAX_AU_CHANNELS {
+            return Err(Error::decode(
+                AU_FORMAT.id.clone(),
+                format!("AU channel count {ch_count} exceeds maximum {MAX_AU_CHANNELS}"),
             ));
         }
 

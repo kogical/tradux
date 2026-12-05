@@ -584,4 +584,21 @@ fn decoders_reject_corrupt_inputs_gracefully() {
             dec.format().id
         );
     }
+
+    // Regression: crafted 24-byte AU header claiming absurd channel counts must
+    // return an error instead of attempting a multi-GB allocation.
+    for bogus_channels in [0x3FFF_FFFF_u32, u32::MAX] {
+        let mut crafted = Vec::with_capacity(24);
+        crafted.extend_from_slice(b".snd");
+        crafted.extend_from_slice(&24_u32.to_be_bytes());
+        crafted.extend_from_slice(&0_u32.to_be_bytes());
+        crafted.extend_from_slice(&3_u32.to_be_bytes());
+        crafted.extend_from_slice(&44_100_u32.to_be_bytes());
+        crafted.extend_from_slice(&bogus_channels.to_be_bytes());
+        let mut cursor = Cursor::new(crafted.as_slice());
+        assert!(
+            AuDecoder::new().decode(&mut cursor).is_err(),
+            "AU decoder must reject channel count {bogus_channels:#x}"
+        );
+    }
 }
